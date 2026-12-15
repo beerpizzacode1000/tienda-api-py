@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tienda-api-py"
+version = "1.0.0"
+description = "Repositorio base del Módulo 5: Testing Automatizado y Calidad de Software (Python)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "pytest-randomly>=3.15",
+    "hypothesis>=6.100",
+    "mutmut>=3",
+    "testcontainers[postgres]>=4.8",
+    "pact-python>=3",
+    "pytest-playwright>=0.5",
+    "locust>=2.30",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "bandit>=1.7",
+    "pip-audit>=2.7",
+]
+
+# ----------------------------------------------------------------- pytest ---
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: requiere Docker (Testcontainers)",
+    "contract: pruebas de contrato con Pact",
+    "e2e: requiere navegador (Playwright) y la app en ejecución",
+]
+
+# --------------------------------------------------------------- coverage ---
+[tool.coverage.run]
+branch = true                     # cobertura de RAMAS, no solo de líneas
+source = ["src/tienda"]
+omit = ["src/tienda/app/asgi.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+# ------------------------------------------------------------------- ruff ---
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["talleres", "docente"]   # código deliberadamente defectuoso o incompleto
+
+[tool.ruff.lint]
+# E/F: errores básicos · I: orden de imports · B: bugbear · S: seguridad (Bandit)
+# C90: complejidad ciclomática (McCabe) · UP: sintaxis moderna · SIM: simplificaciones
+select = ["E", "F", "I", "B", "S", "C90", "UP", "SIM"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10               # mismo umbral que la tabla de métricas del módulo
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]   # assert y claves de prueba son legítimos en tests
+"carga/**" = ["S311"]                   # random no criptográfico es correcto en Locust
+
+# ------------------------------------------------------------------- mypy ---
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["tienda", "servicio_precios"]
+strict = true
+ignore_missing_imports = true
+
+# ----------------------------------------------------------------- mutmut ---
+[tool.mutmut]
+# Prueba de mutación (equivalente Python de Stryker): solo sobre la kata, para que
+# la corrida tome segundos en el aula.
+source_paths = ["src/tienda/precios.py"]
+pytest_add_cli_args_test_selection = ["tests/unit/test_precios.py", "tests/unit/test_propiedades.py"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

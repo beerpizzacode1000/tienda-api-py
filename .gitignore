@@ -1,0 +1,14 @@
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+reportes/
+test-results/
+mutants/
+pacts/*.json
+*.egg-info/
+.hypothesis/

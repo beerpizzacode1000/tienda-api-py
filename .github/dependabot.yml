@@ -1,0 +1,9 @@
+# Actualizaciones automáticas de dependencias (Sesión 3, Laboratorio 3).
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly }

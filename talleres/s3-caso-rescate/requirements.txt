@@ -1,0 +1,4 @@
+# Dependencias del módulo heredado de pagos (versiones antiguas a propósito)
+requests==2.25.0
+PyYAML==5.3
+Jinja2==2.11.2

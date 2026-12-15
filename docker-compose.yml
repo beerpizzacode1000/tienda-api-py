@@ -1,0 +1,29 @@
+# Entorno completo para E2E, carga (Locust) y DAST (ZAP).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tienda
+      POSTGRES_PASSWORD: tienda
+      POSTGRES_DB: tienda
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tienda"]
+      interval: 2s
+      retries: 15
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://tienda:tienda@db:5432/tienda
+      TIENDA_CLAVE_FIRMA: cambiar-en-produccion
+      POOL_SIZE: "5"          # el Laboratorio 2 de la Sesión 3 lo ajusta como mejora
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/salud')"]
+      interval: 3s
+      retries: 20
+  precios:
+    build: .
+    command: ["uvicorn", "servicio_precios.app:app", "--app-dir", "src", "--host", "0.0.0.0", "--port", "8001"]
+    ports: ["8001:8001"]
