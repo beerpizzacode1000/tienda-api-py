@@ -37,7 +37,7 @@ jobs:
           --cov-report=xml --cov-report=term-missing
           --cov-fail-under=80
           --junitxml=reportes/unitarias.xml
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: cobertura
@@ -77,7 +77,7 @@ jobs:
         run: pytest tests/contract/test_consumidor_precios.py
       - name: Proveedor (precios) verifica el contrato
         run: pytest tests/contract/test_proveedor_precios.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: contratos, path: pacts/ }
 
   # 4. E2E: la app completa con Docker Compose y Chromium headless.
@@ -92,7 +92,7 @@ jobs:
       - run: playwright install --with-deps chromium
       - run: docker compose up -d --build --wait
       - run: pytest tests/e2e -m e2e --base-url http://localhost:8000 --tracing retain-on-failure
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: trazas-playwright, path: test-results/ }
       - if: always()
